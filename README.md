@@ -719,5 +719,3 @@ Contributions are welcome — see [CONTRIBUTING.md](CONTRIBUTING.md).
 ## License
 
 [MIT](LICENSE)
-# AI_QUOTATION_GENERATOR
-# AI_QUOTATION_GENERATOR
