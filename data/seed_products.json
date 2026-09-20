@@ -1,0 +1,83 @@
+[
+  {
+    "sku": "CAM-IP-1080",
+    "name": "IP CCTV Camera (1080p, night vision)",
+    "aliases": "cctv camera, ip camera, security camera, camera, dome camera",
+    "category": "camera",
+    "unit": "piece",
+    "unit_price": 6500,
+    "labour_cost_per_unit": 2000
+  },
+  {
+    "sku": "CAM-IP-4K",
+    "name": "IP CCTV Camera (4K, night vision)",
+    "aliases": "4k camera, high resolution camera, 4k cctv",
+    "category": "camera",
+    "unit": "piece",
+    "unit_price": 12000,
+    "labour_cost_per_unit": 2500
+  },
+  {
+    "sku": "NVR-8CH",
+    "name": "8-Channel NVR with 2TB HDD",
+    "aliases": "nvr, recorder, dvr, network video recorder, 8 channel recorder",
+    "category": "recorder",
+    "unit": "piece",
+    "unit_price": 18000,
+    "labour_cost_per_unit": 3000
+  },
+  {
+    "sku": "NVR-16CH",
+    "name": "16-Channel NVR with 4TB HDD",
+    "aliases": "16 channel nvr, 16ch recorder",
+    "category": "recorder",
+    "unit": "piece",
+    "unit_price": 32000,
+    "labour_cost_per_unit": 3500
+  },
+  {
+    "sku": "CBL-CAT6-100",
+    "name": "CAT6 Cable Run (per meter, incl. conduit)",
+    "aliases": "cabling, cable, wiring, network cable, cat6",
+    "category": "cabling",
+    "unit": "meter",
+    "unit_price": 250,
+    "labour_cost_per_unit": 150
+  },
+  {
+    "sku": "ACC-BIOMETRIC",
+    "name": "Biometric Access Control Terminal",
+    "aliases": "biometric, fingerprint access, access control, door access",
+    "category": "access_control",
+    "unit": "piece",
+    "unit_price": 28000,
+    "labour_cost_per_unit": 6000
+  },
+  {
+    "sku": "ALM-PERIMETER",
+    "name": "Perimeter Alarm Sensor",
+    "aliases": "alarm, perimeter alarm, motion sensor, electric fence sensor",
+    "category": "alarm",
+    "unit": "piece",
+    "unit_price": 9500,
+    "labour_cost_per_unit": 2500
+  },
+  {
+    "sku": "PSU-12V-5A",
+    "name": "12V 5A Power Supply Unit",
+    "aliases": "power supply, psu, adapter",
+    "category": "power",
+    "unit": "piece",
+    "unit_price": 2200,
+    "labour_cost_per_unit": 500
+  },
+  {
+    "sku": "MAINT-ANNUAL",
+    "name": "Annual Maintenance Contract (per camera)",
+    "aliases": "maintenance, service contract, annual maintenance",
+    "category": "service",
+    "unit": "piece",
+    "unit_price": 1500,
+    "labour_cost_per_unit": 0
+  }
+]

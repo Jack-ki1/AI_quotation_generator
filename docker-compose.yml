@@ -1,0 +1,32 @@
+services:
+  quotation-generator:
+    build: .
+    ports:
+      - "8001:8000"
+    env_file:
+      - .env
+    environment:
+      APP_ENV: production
+    volumes:
+      - ./data:/app/data:ro
+      - ./output:/app/output
+      - ./quotations.db:/app/quotations.db
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health', timeout=3)"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 12s
+
+  # Optional: Postgres for production (uncomment to use)
+  # db:
+  #   image: postgres:16-alpine
+  #   environment:
+  #     POSTGRES_DB: quotations
+  #     POSTGRES_USER: quotations
+  #     POSTGRES_PASSWORD: quotations
+  #   ports: ["5432:5432"]
+  #   volumes: ["pgdata:/var/lib/postgresql/data"]
+# volumes:
+#   pgdata:

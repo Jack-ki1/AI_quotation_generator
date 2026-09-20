@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  @page { size: A4; margin: 2.2cm 1.8cm; }
+  body { font-family: 'Helvetica Neue', Arial, sans-serif; color: #1c1c28; font-size: 12px; }
+  .header { display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 3px solid #0b5cff; padding-bottom: 14px; margin-bottom: 20px; }
+  .header h1 { font-size: 20px; margin: 0 0 4px 0; color: #0b1533; }
+  .header .biz-meta { font-size: 11px; color: #555; line-height: 1.5; }
+  .quote-meta { text-align: right; font-size: 11px; color: #555; }
+  .quote-meta .quote-number { font-size: 15px; font-weight: bold; color: #0b5cff; }
+  .section-title { font-size: 13px; font-weight: bold; margin: 22px 0 8px 0; color: #0b1533; text-transform: uppercase; letter-spacing: 0.4px; }
+  table { width: 100%; border-collapse: collapse; margin-bottom: 6px; }
+  th { background: #0b1533; color: white; text-align: left; padding: 8px 10px; font-size: 11px; }
+  td { padding: 8px 10px; border-bottom: 1px solid #e6e6ec; font-size: 11.5px; }
+  tr:nth-child(even) td { background: #f7f8fb; }
+  .num { text-align: right; }
+  .totals { width: 300px; margin-left: auto; margin-top: 10px; }
+  .totals td { border: none; padding: 5px 10px; }
+  .totals .grand { font-weight: bold; font-size: 14px; border-top: 2px solid #0b1533; color: #0b1533; }
+  .unmatched-note { background: #fff6e5; border: 1px solid #ffcf6b; padding: 10px 12px; border-radius: 6px; font-size: 11px; margin-top: 10px; }
+  .footer { margin-top: 30px; font-size: 10px; color: #888; border-top: 1px solid #e6e6ec; padding-top: 10px; }
+</style>
+</head>
+<body>
+
+  <div class="header">
+    <div>
+      <h1>{{ business_name }}</h1>
+      <div class="biz-meta">
+        {{ business_email }}<br>
+        {{ business_phone }}
+      </div>
+    </div>
+    <div class="quote-meta">
+      <div class="quote-number">{{ quote_number }}</div>
+      <div>Date: {{ date }}</div>
+      {% if customer_name %}<div>Customer: {{ customer_name }}</div>{% endif %}
+      <div>Contact: {{ customer_contact }}</div>
+      {% if zone_name %}<div>Location: {{ zone_name }}</div>{% endif %}
+    </div>
+  </div>
+
+  <div class="section-title">Quotation Items</div>
+  <table>
+    <thead>
+      <tr>
+        <th>Description</th>
+        <th class="num">Qty</th>
+        <th class="num">Unit Price ({{ currency }})</th>
+        <th class="num">Labour ({{ currency }})</th>
+        <th class="num">Line Total ({{ currency }})</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for item in matched_items %}
+      <tr>
+        <td>{{ item.matched_product_name }}</td>
+        <td class="num">{{ item.quantity|round(0)|int }}</td>
+        <td class="num">{{ "{:,.2f}".format(item.unit_price) }}</td>
+        <td class="num">{{ "{:,.2f}".format(item.labour_cost) }}</td>
+        <td class="num">{{ "{:,.2f}".format(item.line_total) }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  <table class="totals">
+    <tr><td>Materials</td><td class="num">{{ currency }} {{ "{:,.2f}".format(materials_total) }}</td></tr>
+    <tr><td>Labour &amp; Callout</td><td class="num">{{ currency }} {{ "{:,.2f}".format(labour_total) }}</td></tr>
+    <tr><td>Subtotal</td><td class="num">{{ currency }} {{ "{:,.2f}".format(subtotal) }}</td></tr>
+    <tr><td>VAT ({{ (tax_rate * 100)|round(0)|int }}%)</td><td class="num">{{ currency }} {{ "{:,.2f}".format(tax_total) }}</td></tr>
+    <tr class="grand"><td>Grand Total</td><td class="num">{{ currency }} {{ "{:,.2f}".format(grand_total) }}</td></tr>
+  </table>
+
+  {% if unmatched_items %}
+  <div class="section-title">Items Requiring Manual Quotation</div>
+  <div class="unmatched-note">
+    The following items were not found in our standard price catalog. A team
+    member will confirm pricing for these separately - they are <b>not</b>
+    included in the totals above.
+    <ul>
+      {% for item in unmatched_items %}
+      <li>{{ item.description }} (qty: {{ item.quantity|round(0)|int }})</li>
+      {% endfor %}
+    </ul>
+  </div>
+  {% endif %}
+
+  {% if not zone_matched %}
+  <div class="unmatched-note" style="margin-top:12px;">
+    We don't have a standard callout fee on file for "{{ zone_name }}". A team
+    member will confirm the travel/callout fee for this location before final
+    approval - it is <b>not yet included</b> in the totals above.
+  </div>
+  {% endif %}
+
+  <div class="footer">
+    This quotation is valid for 30 days from the date above. Prices include
+    installation labour where applicable and are subject to site survey
+    confirmation. Generated automatically by the {{ business_name }} AI
+    Quotation Generator - a team member will follow up before any work begins.
+  </div>
+
+</body>
+</html>

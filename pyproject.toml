@@ -1,0 +1,123 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "ai-quotation-generator"
+version = "2.0.0"
+description = "Turns a free-text customer request into a priced, branded PDF quotation — LLM never invents prices."
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+authors = [{ name = "AI Quotation Generator contributors" }]
+keywords = ["ai", "llm", "automation", "quotation", "fastapi", "pdf", "weasyprint"]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "License :: OSI Approved :: MIT License",
+    "Framework :: FastAPI",
+    "Topic :: Office/Business",
+]
+dependencies = [
+    "fastapi>=0.115,<1",
+    "uvicorn[standard]>=0.30",
+    "sqlalchemy>=2.0",
+    "pydantic>=2.7",
+    "pydantic-settings>=2.4",
+    "python-dotenv>=1.0",
+    "jinja2>=3.1",
+    "weasyprint>=69",
+    "rapidfuzz>=3.5",
+    "requests>=2.32",
+    "openai>=1.40",
+    "anthropic>=0.30",
+    "google-genai>=0.3",
+    "httpx>=0.27",
+    "aiosqlite>=0.20",
+    "slowapi>=0.1.9",
+    "structlog>=24.1",
+]
+
+[project.optional-dependencies]
+postgres = ["psycopg2-binary>=2.9", "asyncpg>=0.29"]
+all = ["psycopg2-binary>=2.9", "asyncpg>=0.29"]
+
+[project.urls]
+Homepage = "https://github.com/Jack-ki1/AI-QUOTATION-GENERATOR"
+Repository = "https://github.com/Jack-ki1/AI-QUOTATION-GENERATOR"
+Issues = "https://github.com/Jack-ki1/AI-QUOTATION-GENERATOR/issues"
+
+[project.scripts]
+quotation-generator = "app.main:run"
+
+[dependency-groups]
+dev = [
+    "pytest>=8",
+    "pytest-asyncio>=0.23",
+    "pytest-cov>=5",
+    "httpx>=0.27",
+    "ruff>=0.8",
+    "mypy>=1.10",
+    "pre-commit>=4",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra --strict-markers"
+markers = [
+    "asyncio: async tests",
+]
+filterwarnings = [
+    "ignore::DeprecationWarning:weasyprint.*",
+]
+
+[tool.coverage.run]
+source = ["app"]
+branch = true
+omit = ["tests/*"]
+
+[tool.coverage.report]
+show_missing = true
+skip_covered = false
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+exclude = ["venv", ".venv", "output", "data", ".git"]
+
+[tool.ruff.lint]
+select = [
+    "E",   # pycodestyle
+    "F",   # pyflakes
+    "I",   # isort
+    "B",   # flake8-bugbear
+    "UP",  # pyupgrade
+    "C4",  # flake8-comprehensions
+    "SIM", # flake8-simplify
+    "RUF", # ruff-specific
+]
+ignore = [
+    "E501",
+    "B008",
+    "SIM105", # allow try/except/pass for optional mounts
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["E402", "S101"]
+
+[tool.ruff.format]
+quote-style = "double"
+indent-style = "space"
+
+[tool.mypy]
+python_version = "3.11"
+warn_return_any = true
+warn_unused_configs = true
+ignore_missing_imports = true
+exclude = ["tests"]
+
+[tool.hatch.build.targets.wheel]
+packages = ["app", "templates", "data"]

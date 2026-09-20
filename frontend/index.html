@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Nexus Quotations — AI Quotation Generator</title>
+  <meta name="description" content="Turn a free-text customer request into a priced, branded PDF quotation." />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: { extend: { fontFamily: { sans: ['Inter','system-ui','sans-serif'] } } }
+    }
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+    .mono { font-family: 'JetBrains Mono', monospace }
+  </style>
+</head>
+<body class="bg-[#f8f9fc] dark:bg-[#0b0f1a] text-slate-900 dark:text-slate-100 min-h-screen flex flex-col">
+  <!-- Nav -->
+  <header class="sticky top-0 z-30 backdrop-blur bg-white/80 dark:bg-slate-900/80 border-b border-slate-200 dark:border-slate-800">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <div class="w-8 h-8 rounded-lg bg-blue-600 flex items-center justify-center text-white font-bold text-sm">N</div>
+        <span class="font-semibold tracking-tight">Nexus Quotations</span>
+        <span class="hidden sm:inline text-xs px-2 py-0.5 rounded-full bg-blue-50 dark:bg-blue-950 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-900">v2.0 · LLM never invents prices</span>
+      </div>
+      <nav class="flex items-center gap-2 text-sm">
+        <a href="/docs" class="px-3 py-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800">API Docs</a>
+        <a href="/health" target="_blank" class="px-3 py-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800">Health</a>
+        <button id="themeToggle" class="w-8 h-8 rounded-lg border border-slate-200 dark:border-slate-700 grid place-items-center hover:bg-slate-100 dark:hover:bg-slate-800" aria-label="Toggle theme">◐</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-6xl mx-auto w-full px-4 sm:px-6 py-6 sm:py-8 space-y-6">
+    <!-- Hero -->
+    <div class="rounded-2xl bg-gradient-to-br from-blue-600 to-indigo-700 text-white p-6 sm:p-8 relative overflow-hidden">
+      <div class="absolute inset-0 bg-grid-white/10"></div>
+      <div class="relative">
+        <h1 class="text-2xl sm:text-3xl font-bold tracking-tight">Turn WhatsApp messages into PDF quotes</h1>
+        <p class="mt-2 text-blue-100 max-w-2xl text-sm sm:text-base">Paste a customer message — <span class="font-mono bg-white/15 px-1.5 py-0.5 rounded">“I need 6 CCTV cameras, installation in Rongai”</span> — and get a branded, priced quotation. Prices always come from the database, never the model.</p>
+        <div class="mt-4 flex flex-wrap gap-2 text-xs">
+          <span class="px-2.5 py-1 rounded-full bg-white/15 border border-white/20">Forced tool call</span>
+          <span class="px-2.5 py-1 rounded-full bg-white/15 border border-white/20">Fuzzy match ≥70%</span>
+          <span class="px-2.5 py-1 rounded-full bg-white/15 border border-white/20">LLM-free arithmetic</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid lg:grid-cols-5 gap-6">
+      <!-- Generate -->
+      <section class="lg:col-span-3 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 sm:p-6 shadow-sm">
+        <h2 class="font-semibold">Generate quotation</h2>
+        <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">Try the example or type a real customer message.</p>
+
+        <form id="quoteForm" class="mt-4 space-y-4">
+          <div>
+            <label class="text-sm font-medium">Customer message</label>
+            <textarea id="msg" rows="3" required placeholder="I need 6 CCTV cameras and an NVR, installation in Rongai. Name's Jane."
+              class="mt-1 w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"></textarea>
+            <div class="flex justify-between text-xs text-slate-400 mt-1"><span>Tip: include quantity + product + location</span><span id="msgCount">0 / 4000</span></div>
+          </div>
+          <div class="grid sm:grid-cols-2 gap-4">
+            <div>
+              <label class="text-sm font-medium">Customer contact</label>
+              <input id="contact" required placeholder="+254712345678 or jane@example.com"
+                class="mt-1 w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+            </div>
+            <div>
+              <label class="text-sm font-medium">Channel</label>
+              <select id="channel" class="mt-1 w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-2.5 text-sm">
+                <option value="whatsapp">WhatsApp</option>
+                <option value="email">Email</option>
+              </select>
+            </div>
+          </div>
+          <div class="flex gap-2">
+            <button type="submit" id="generateBtn" class="flex-1 bg-blue-600 hover:bg-blue-700 text-white font-medium rounded-xl px-4 py-2.5 text-sm transition disabled:opacity-50 disabled:cursor-not-allowed">Generate quotation →</button>
+            <button type="button" id="exampleBtn" class="px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-sm hover:bg-slate-50 dark:hover:bg-slate-800">Use example</button>
+          </div>
+          <p id="formHint" class="text-xs text-slate-500"></p>
+        </form>
+
+        <!-- Result -->
+        <div id="resultCard" class="hidden mt-6 rounded-xl border border-slate-200 dark:border-slate-800 overflow-hidden">
+          <div class="bg-slate-50 dark:bg-slate-800/50 px-4 py-3 flex items-center justify-between">
+            <span class="text-sm font-semibold">Quotation</span>
+            <span id="quoteNumber" class="mono text-xs px-2 py-1 rounded bg-blue-600 text-white"></span>
+          </div>
+          <div class="p-4 space-y-3 text-sm">
+            <div id="lineItems" class="divide-y divide-slate-100 dark:divide-slate-800"></div>
+            <div id="unmatched" class="hidden rounded-lg bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-900 p-3 text-xs"></div>
+            <div id="zoneNote" class="hidden rounded-lg bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-900 p-3 text-xs"></div>
+            <div class="grid grid-cols-2 gap-2 text-sm pt-2 border-t border-slate-100 dark:border-slate-800">
+              <span class="text-slate-500">Materials</span><span id="rMaterials" class="text-right font-medium"></span>
+              <span class="text-slate-500">Labour & callout</span><span id="rLabour" class="text-right font-medium"></span>
+              <span class="text-slate-500">Subtotal</span><span id="rSubtotal" class="text-right font-medium"></span>
+              <span class="text-slate-500">VAT (16%)</span><span id="rTax" class="text-right font-medium"></span>
+              <span class="font-semibold">Grand total</span><span id="rGrand" class="text-right font-bold text-blue-600 dark:text-blue-400"></span>
+            </div>
+            <div class="flex gap-2 pt-2">
+              <a id="pdfLink" href="#" target="_blank" class="flex-1 text-center bg-slate-900 dark:bg-white dark:text-slate-900 text-white rounded-xl px-4 py-2 text-sm font-medium">Download PDF</a>
+              <button id="copyLink" class="px-4 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-sm">Copy link</button>
+            </div>
+            <p id="resultError" class="hidden text-xs text-red-600 dark:text-red-400"></p>
+          </div>
+        </div>
+
+        <div id="formError" class="hidden mt-3 rounded-xl bg-red-50 dark:bg-red-950/30 border border-red-200 dark:border-red-900 p-3 text-sm text-red-700 dark:text-red-300"></div>
+      </section>
+
+      <!-- Catalog + History -->
+      <div class="lg:col-span-2 space-y-6">
+        <section class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-sm">
+          <div class="flex items-center justify-between">
+            <h3 class="font-semibold text-sm">Price catalog</h3>
+            <span id="catalogCount" class="text-xs text-slate-400"></span>
+          </div>
+          <div class="mt-3 max-h-[320px] overflow-auto rounded-xl border border-slate-100 dark:border-slate-800 divide-y divide-slate-100 dark:divide-slate-800 text-sm" id="catalogList">
+            <div class="p-4 text-center text-slate-400 text-xs">Loading…</div>
+          </div>
+        </section>
+
+        <section class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-sm">
+          <div class="flex items-center justify-between">
+            <h3 class="font-semibold text-sm">Recent quotations</h3>
+            <button id="refreshQuotes" class="text-xs px-2 py-1 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800">Refresh</button>
+          </div>
+          <div id="quotesList" class="mt-3 space-y-2 max-h-[320px] overflow-auto text-sm">
+            <div class="p-4 text-center text-slate-400 text-xs">No quotations yet</div>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <section class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5">
+      <h3 class="font-semibold text-sm">How it works</h3>
+      <div class="mt-3 grid sm:grid-cols-4 gap-3 text-xs">
+        <div class="rounded-xl bg-slate-50 dark:bg-slate-800 p-3"><div class="font-semibold">1. Extract</div><div class="text-slate-500 dark:text-slate-400 mt-1">LLM forced tool call → structured JSON (no prices)</div></div>
+        <div class="rounded-xl bg-slate-50 dark:bg-slate-800 p-3"><div class="font-semibold">2. Match</div><div class="text-slate-500 dark:text-slate-400 mt-1">rapidfuzz token_set_ratio against catalog</div></div>
+        <div class="rounded-xl bg-slate-50 dark:bg-slate-800 p-3"><div class="font-semibold">3. Price</div><div class="text-slate-500 dark:text-slate-400 mt-1">Pure Python arithmetic + VAT</div></div>
+        <div class="rounded-xl bg-slate-50 dark:bg-slate-800 p-3"><div class="font-semibold">4. Deliver</div><div class="text-slate-500 dark:text-slate-400 mt-1">Branded PDF via WeasyPrint → log/attach</div></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="border-t border-slate-200 dark:border-slate-800 py-4 text-center text-xs text-slate-400">
+    Nexus CCTV & Security Ltd · Prices from database — never hallucinated · <a href="/docs" class="underline">API</a> · <a href="https://github.com/Jack-ki1/AI-QUOTATION-GENERATOR" class="underline">GitHub</a>
+  </footer>
+
+<script>
+const API = location.origin;
+const $ = s => document.querySelector(s);
+const fmt = n => new Intl.NumberFormat('en-KE', {minimumFractionDigits:2, maximumFractionDigits:2}).format(n);
+
+ // Theme
+const themeBtn = $('#themeToggle');
+const applyTheme = t => document.documentElement.classList.toggle('dark', t === 'dark');
+applyTheme(localStorage.getItem('theme') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark':'light'));
+themeBtn.onclick = () => {
+  const isDark = document.documentElement.classList.contains('dark');
+  const next = isDark ? 'light':'dark';
+  applyTheme(next); localStorage.setItem('theme', next);
+};
+
+// Counters
+$('#msg').addEventListener('input', e => $('#msgCount').textContent = `${e.target.value.length} / 4000`);
+$('#exampleBtn').onclick = () => {
+  $('#msg').value = 'I need 6 CCTV cameras and an NVR, installation in Rongai. Name\'s Jane.';
+  $('#contact').value = '+254712345678';
+  $('#channel').value = 'whatsapp';
+  $('#msg').dispatchEvent(new Event('input'));
+};
+
+// Catalog
+async function loadCatalog(){
+  try{
+    const r = await fetch('/products'); const data = await r.json();
+    $('#catalogCount').textContent = `${data.length} items`;
+    $('#catalogList').innerHTML = data.map(p => `
+      <div class="p-3 flex justify-between gap-3">
+        <div><div class="font-medium">${p.name}</div><div class="text-xs text-slate-500">${p.sku} · ${p.unit}</div></div>
+        <div class="text-right shrink-0"><div class="font-semibold">KES ${fmt(p.unit_price)}</div><div class="text-xs text-slate-500">+ ${fmt(p.labour_cost_per_unit)} labour</div></div>
+      </div>`).join('');
+  } catch(e){ $('#catalogList').innerHTML = `<div class="p-3 text-xs text-red-500">Failed to load catalog</div>`}
+}
+loadCatalog();
+
+// Quotations
+async function loadQuotes(){
+  try{
+    const r = await fetch('/quotations'); const data = await r.json();
+    if(!data.length){ $('#quotesList').innerHTML = `<div class="p-4 text-center text-slate-400 text-xs">No quotations yet — generate one!</div>`; return}
+    $('#quotesList').innerHTML = data.slice(0,10).map(q => `
+      <a href="/quotations/${q.quote_number}/pdf" target="_blank" class="flex justify-between gap-3 p-3 rounded-xl border border-slate-100 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800">
+        <div><div class="mono text-xs font-medium">${q.quote_number}</div><div class="text-xs text-slate-500">${q.zone_name||'—'} · ${q.customer_contact}</div></div>
+        <div class="text-right"><div class="font-semibold text-sm">${q.currency} ${fmt(q.grand_total)}</div><div class="text-xs ${q.has_unmatched_items?'text-amber-600':''}">${q.has_unmatched_items?'needs review':'ok'}</div></div>
+      </a>`).join('');
+  } catch(e){ $('#quotesList').innerHTML = `<div class="text-xs text-red-500 p-3">Failed to load</div>`}
+}
+loadQuotes();
+$('#refreshQuotes').onclick = loadQuotes;
+
+// Generate
+$('#quoteForm').addEventListener('submit', async (e)=>{
+  e.preventDefault();
+  const btn = $('#generateBtn'); const err = $('#formError'); const card = $('#resultCard');
+  err.classList.add('hidden'); card.classList.add('hidden');
+  btn.disabled = true; btn.textContent = 'Generating…';
+  const payload = { customer_message: $('#msg').value.trim(), customer_contact: $('#contact').value.trim(), channel: $('#channel').value };
+  try{
+    const r = await fetch('/quote/generate', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(payload)});
+    const data = await r.json();
+    if(!r.ok){ throw new Error(data.detail || JSON.stringify(data)) }
+    // render result
+    card.classList.remove('hidden');
+    $('#quoteNumber').textContent = data.quote_number;
+    $('#rMaterials').textContent = `${data.currency} ${fmt(data.materials_total)}`;
+    $('#rLabour').textContent = `${data.currency} ${fmt(data.labour_total)}`;
+    $('#rSubtotal').textContent = `${data.currency} ${fmt(data.subtotal)}`;
+    $('#rTax').textContent = `${data.currency} ${fmt(data.tax_total)}`;
+    $('#rGrand').textContent = `${data.currency} ${fmt(data.grand_total)}`;
+    $('#lineItems').innerHTML = data.line_items.map(li => `
+      <div class="py-2 flex justify-between gap-3">
+        <div><div class="font-medium">${li.matched ? li.matched_product_name : li.description + ' <span class=text-amber-600>(manual review)</span>'}</div>
+        <div class="text-xs text-slate-500">qty ${li.quantity}${li.matched?` · KES ${fmt(li.unit_price)} + ${fmt(li.labour_cost)} labour`:''}</div></div>
+        <div class="font-semibold">${li.matched?`KES ${fmt(li.line_total)}`:'—'}</div>
+      </div>`).join('');
+    const unmatchedBox = $('#unmatched');
+    if(data.has_unmatched_items){
+      const unmatched = data.line_items.filter(li=>!li.matched);
+      unmatchedBox.classList.remove('hidden');
+      unmatchedBox.innerHTML = `<strong>Manual review:</strong> ${unmatched.map(u=>u.description).join(', ')} — not included in totals.`;
+    } else unmatchedBox.classList.add('hidden');
+    const zoneNote = $('#zoneNote');
+    if(!data.zone_matched && data.zone_name){
+      zoneNote.classList.remove('hidden');
+      zoneNote.textContent = `No standard callout fee for "${data.zone_name}" — travel fee to be confirmed.`;
+    } else zoneNote.classList.add('hidden');
+    $('#pdfLink').href = data.pdf_url;
+    $('#copyLink').onclick = () => { navigator.clipboard.writeText(location.origin + data.pdf_url); const b=$('#copyLink'); const t=b.textContent; b.textContent='Copied!'; setTimeout(()=>b.textContent=t,1200) };
+    loadQuotes();
+    card.scrollIntoView({behavior:'smooth', block:'nearest'});
+  } catch(ex){
+    err.textContent = ex.message || String(ex); err.classList.remove('hidden');
+  } finally { btn.disabled=false; btn.textContent='Generate quotation →' }
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,9 @@
+[
+  {"name": "Nairobi CBD", "aliases": "cbd, nairobi central, downtown", "callout_fee": 0},
+  {"name": "Westlands", "aliases": "westlands, parklands", "callout_fee": 0},
+  {"name": "Karen", "aliases": "karen, langata", "callout_fee": 1500},
+  {"name": "Rongai", "aliases": "rongai, ongata rongai, kajiado border", "callout_fee": 2000},
+  {"name": "Kilimani", "aliases": "kilimani, kileleshwa, lavington", "callout_fee": 500},
+  {"name": "Thika", "aliases": "thika, thika road, ruiru", "callout_fee": 2500},
+  {"name": "Athi River", "aliases": "athi river, machakos border, mlolongo", "callout_fee": 3000}
+]
